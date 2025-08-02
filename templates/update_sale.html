@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Update Sale{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Update Sale Record</h2>
+    
+    <form id="updateSaleForm">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="customer" class="form-label">Customer</label>
+            <select class="form-select" id="customer" required>
+                {% for customer in customers %}
+                <option value="{{ customer.id }}" {% if customer.id == sale.customer.id %}selected{% endif %}>
+                    {{ customer.customer_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label for="item" class="form-label">Item</label>
+            <select class="form-select" id="item" required>
+                {% for item in items %}
+                <option value="{{ item.id }}" 
+                        data-price="{{ item.selling_price }}"
+                        {% if item.id == sale.item.id %}selected{% endif %}>
+                    {{ item.item }} (Stock: {{ item.quantity }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity</label>
+            <input type="number" class="form-control" id="quantity" 
+                   value="{{ sale.quantity }}" min="1" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="price" class="form-label">Price per Unit</label>
+            <input type="number" step="0.01" class="form-control" id="price" 
+                   value="{{ sale.price }}" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Update Sale</button>
+        <a href="{% url 'SalesList' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('updateSaleForm');
+    const itemSelect = document.getElementById('item');
+    const priceInput = document.getElementById('price');
+    
+    itemSelect.addEventListener('change', function() {
+        const selectedOption = itemSelect.options[itemSelect.selectedIndex];
+        priceInput.value = selectedOption.getAttribute('data-price');
+    });
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const saleData = {
+            customer_id: document.getElementById('customer').value,
+            item_id: itemSelect.value,
+            quantity: document.getElementById('quantity').value,
+            price: priceInput.value
+        };
+        
+        fetch("{% url 'update_sale' sale.id %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(saleData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                window.location.href = "{% url 'SalesList' %}";
+            } else {
+                alert('Error: ' + (data.error || 'Failed to update sale'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the sale');
+        });
+    });
+});
+</script>
+{% endblock %}

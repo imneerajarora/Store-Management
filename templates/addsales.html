@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Add Sale{% endblock %}
+
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Create Sales Voucher</h2>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white d-md-flex justify-content-md-between align-items-center">
+            <h5>Sales Details</h5>
+            <a href="{% url 'SalesList' %}" role="button" class="btn btn-success">Sales List</a>
+        </div>
+        <div class="card-body">
+            <form id="salesForm">
+                {% csrf_token %}
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="customer" class="form-label">Customer</label>
+                        <select class="form-select" id="customer" required>
+                            <option value="">Select Customer</option>
+                            {% for customer in customers %}
+                            <option value="{{ customer.id }}">{{ customer.customer_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="saleDate" class="form-label">Sale Date</label>
+                        <input type="date" class="form-control" id="saleDate" value="{% now 'Y-m-d' %}">
+                    </div>
+                </div>
+
+                <hr>
+                
+                <h5 class="mb-3">Items</h5>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="itemsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item</th>
+                                <th>Available</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsBody">
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-end"><strong>Grand Total:</strong></td>
+                                <td id="grandTotal">0.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <button type="button" class="btn btn-success mb-3" id="addItemBtn">
+                    Add Item
+                </button>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button type="submit" class="btn btn-primary me-md-2">
+                        Save Sale
+                    </button>
+                    <button type="reset" class="btn btn-outline-secondary">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="itemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Select Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control" id="itemSearch" placeholder="Search items...">
+                    <button class="btn btn-outline-secondary" type="button" id="searchItemBtn">
+                        Search
+                    </button>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Current Stock</th>
+                                <th>Last Sale Price</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemListBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="itemRowTemplate">
+    <tr data-item-id="">
+        <td>
+            <input type="hidden" name="item_id" value="">
+            <span class="item-name"></span>
+        </td>
+        <td class="available-stock"></td>
+        <td>
+            <input type="number" class="form-control quantity" name="quantity" min="1" value="1" required>
+        </td>
+        <td>
+            <input type="number" class="form-control price" name="price" min="0.01" step="0.01" required>
+        </td>
+        <td class="item-total">0.00</td>
+        <td>
+            <button type="button" class="btn btn-sm btn-danger remove-item">
+                Remove
+            </button>
+        </td>
+    </tr>
+</template>
+
+<script src="{% static 'js/addsales.js' %}"></script>
+<link rel="stylesheet" href="{% static 'CSS/addsales.css' %}">
+{% endblock %}
